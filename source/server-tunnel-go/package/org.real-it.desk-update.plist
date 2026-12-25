@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>org.real-it.desk-update</string>
+  <key>ProgramArguments</key><array><string>/opt/desk/desk</string><string>update</string></array>
+  <key>StartInterval</key><integer>21600</integer>
+  <key>StandardOutPath</key><string>/var/log/desk-update.log</string>
+  <key>StandardErrorPath</key><string>/var/log/desk-update.log</string>
+</dict>
+</plist>

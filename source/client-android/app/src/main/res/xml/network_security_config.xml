@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The ports of a machine: listed and opened over plain HTTP, inside the tunnel only. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">desk</domain>
+    </domain-config>
+</network-security-config>

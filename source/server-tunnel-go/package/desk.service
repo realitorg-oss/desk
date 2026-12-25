@@ -1,0 +1,21 @@
+[Unit]
+Description=Desk machine: this computer in its Desk network
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=-/etc/default/desk
+ExecStart=/opt/desk/desk serve
+User=desk
+Group=desk
+StateDirectory=desk
+StateDirectoryMode=0700
+# 443 for a machine that runs its network (DESK_NETWORK); nothing else.
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

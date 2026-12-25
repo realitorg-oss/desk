@@ -1,0 +1,40 @@
+server_url: {{url}}
+listen_addr: {{listen}}
+metrics_listen_addr: 127.0.0.1:9090
+grpc_listen_addr: 127.0.0.1:50443
+noise:
+  private_key_path: {{state}}/noise_private.key
+prefixes:
+  v4: {{prefix}}
+  allocation: sequential
+derp:
+  server:
+    enabled: true
+    region_id: 999
+    region_code: desk
+    region_name: desk
+    verify_clients: true
+    stun_listen_addr: 0.0.0.0:{{stun}}
+    private_key_path: {{state}}/derp_server_private.key
+    automatically_add_embedded_derp_region: true
+  urls: []
+  paths: []
+  auto_update_enabled: false
+disable_check_updates: true
+database:
+  type: sqlite
+  sqlite:
+    path: {{state}}/db.sqlite
+    write_ahead_log: true
+log:
+  level: warn
+policy:
+  mode: file
+  path: {{state}}/policy.hujson
+dns:
+  magic_dns: false
+  override_local_dns: false
+unix_socket: {{state}}/headscale.sock
+unix_socket_permission: "0700"
+logtail:
+  enabled: false

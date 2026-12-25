@@ -1,0 +1,5 @@
+Desk.xcodeproj
+Desk.xcframework
+build
+.env
+distribution.cer

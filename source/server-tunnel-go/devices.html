@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postes – desk</title>
+<style>
+:root { color-scheme: light dark; }
+body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+h1 { font-size: 1.5rem; margin-bottom: 1.5rem; }
+ul { list-style: none; padding: 0; margin: 0 0 1.5rem; }
+li { display: flex; align-items: center; gap: .75rem; padding: .7rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+li::before { content: ""; flex: none; width: .6rem; height: .6rem; border-radius: 50%; background: #adb5bd; }
+li.online::before { background: #2f9e44; }
+li div { flex: 1; }
+small { display: block; opacity: .6; }
+button { font: inherit; padding: .45rem .9rem; border-radius: .4rem; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); background: none; color: inherit; cursor: pointer; }
+button.primary { background: #1c7ed6; border-color: #1c7ed6; color: white; }
+pre { padding: .75rem; white-space: pre-wrap; word-break: break-all; background: color-mix(in srgb, currentColor 8%, transparent); border-radius: .4rem; }
+.error { color: #e03131; }
+</style>
+</head>
+<body>
+<h1>Postes</h1>
+<ul id="devices"></ul>
+<button class="primary" id="add">Ajouter un poste</button>
+<div id="code" hidden>
+<p>Collez ce code dans l'app Desk du nouveau poste. Valable une heure, une seule fois :</p>
+<pre></pre>
+</div>
+<p class="error" id="error"></p>
+<script>
+const api = path => fetch(path).then(r => r.ok ? r : Promise.reject(r));
+const error = message => document.querySelector('#error').textContent = message;
+
+function since(date) {
+  const minutes = Math.round((Date.now() - new Date(date)) / 60000);
+  if (minutes < 1) return "à l'instant";
+  if (minutes < 60) return `il y a ${minutes} min`;
+  if (minutes < 1440) return `il y a ${Math.round(minutes / 60)} h`;
+  return `il y a ${Math.round(minutes / 1440)} j`;
+}
+
+async function load() {
+  try {
+    const devices = await (await api('/devices')).json();
+    const list = document.querySelector('#devices');
+    list.replaceChildren(...devices.map(device => {
+      const item = document.createElement('li');
+      item.className = device.online ? 'online' : '';
+      const name = device.name.replace(/^desk-/, '');
+      item.innerHTML = '<div><span></span><small></small></div><button>Délier</button>';
+      item.querySelector('span').textContent = name + (device.self ? ' (cet appareil)' : '');
+      item.querySelector('small').textContent = device.online ? 'En ligne' : 'Vu ' + since(device.lastSeen);
+      item.querySelector('button').onclick = async () => {
+        if (!confirm(`Délier ${name} ? Il devra être relié à nouveau avec un code.`)) return;
+        try {
+          await fetch('/devices/' + device.id, { method: 'DELETE' }).then(r => r.ok ? r : Promise.reject(r));
+          load();
+        } catch { error('Impossible de délier ce poste.'); }
+      };
+      return item;
+    }));
+    if (!devices.length) list.innerHTML = '<li>Aucun poste relié.</li>';
+  } catch { error('Impossible de charger les postes.'); }
+}
+
+document.querySelector('#add').onclick = async () => {
+  try {
+    const { code } = await (await fetch('/code', { method: 'POST' }).then(r => r.ok ? r : Promise.reject(r))).json();
+    const box = document.querySelector('#code');
+    box.querySelector('pre').textContent = code;
+    box.hidden = false;
+  } catch { error("Impossible de créer un code."); }
+};
+
+load();
+setInterval(load, 15000);
+</script>
+</body>
+</html>

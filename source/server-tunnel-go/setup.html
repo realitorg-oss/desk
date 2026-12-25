@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desk</title>
+<meta name="desk-session" content="{{session}}">
+<style>
+  :root { --night: #1b2b40; --navy: #2f4a6d; --lamp: #f2c14e; --fog: #eef1f5; --ink: #15202d; --line: #d9dee5; --muted: #5a6677; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fff; }
+  header { background: var(--night); color: #fff; padding: 1.1rem 1.5rem; display: flex; align-items: center; gap: 0.7rem; }
+  header b { font-size: 1.2rem; }
+  header span { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--lamp); }
+  main { max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+  h1 { font-size: 1.8rem; line-height: 1.15; margin: 0 0 1.5rem; }
+  section { border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem 1.25rem 1.1rem; margin-bottom: 1rem; }
+  h2 { font-size: 1.15rem; margin: 0 0 0.3rem; }
+  p.hint { color: var(--muted); margin: 0 0 0.9rem; font-size: 0.95rem; }
+  label { display: block; font-weight: 600; font-size: 0.95rem; margin: 0.7rem 0 0.3rem; }
+  input { width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+  button { margin-top: 0.9rem; border: 0; border-radius: 10px; padding: 0.7rem 1.1rem; font: 600 1rem system-ui, sans-serif; background: var(--navy); color: #fff; cursor: pointer; }
+  button.ghost { background: var(--fog); color: var(--navy); }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  .result { margin-top: 0.9rem; }
+  .code { background: var(--night); color: var(--lamp); border-radius: 10px; padding: 0.8rem; font: 0.9rem ui-monospace, monospace; word-break: break-all; }
+  .error { color: #b42318; }
+  footer { text-align: center; }
+  h3.part { font-size: 0.85rem; color: var(--muted); font-weight: 650; margin: 2rem 0 0.75rem; }
+  button.danger { background: #b42318; }
+  pre.log { background: var(--fog); border-radius: 10px; padding: 0.8rem; font: 0.8rem ui-monospace, monospace; max-height: 22rem; overflow: auto; white-space: pre-wrap; }
+  ul.devices { list-style: none; padding: 0; margin: 0; }
+  ul.devices li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); padding: 0.5rem 0; }
+  ul.devices small { color: var(--muted); display: block; }
+  ul.devices button { margin: 0; padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<header><span></span><b>Desk</b></header>
+<main>
+  <h1 data-t="title"></h1>
+  <h3 class="part" data-t="setupPart"></h3>
+
+  <section>
+    <h2 data-t="hostTitle"></h2>
+    <p class="hint" data-t="hostHint"></p>
+    <label for="address" data-t="address"></label>
+    <input id="address" placeholder="desk.exemple.fr" autocomplete="off">
+    <label for="network" data-t="network"></label>
+    <input id="network" placeholder="maison" autocomplete="off">
+    <button data-action="host" data-t="hostGo"></button>
+    <div class="result" id="host"></div>
+  </section>
+
+
+  <section>
+    <h2 data-t="joinTitle"></h2>
+    <p class="hint" data-t="joinHint"></p>
+    <label for="join-code" data-t="joinCode"></label>
+    <input id="join-code" placeholder="https://desk.exemple.fr/hskey-auth-…" autocomplete="off">
+    <button data-action="join" data-t="joinGo"></button>
+    <div class="result" id="join"></div>
+  </section>
+
+  <h3 class="part" data-t="managePart"></h3>
+  <section>
+    <h2 data-t="codeTitle"></h2>
+    <p class="hint" data-t="codeHint"></p>
+    <button data-action="code" data-t="codeGo"></button>
+    <button class="ghost" data-action="code" data-machine="true" data-t="machineGo"></button>
+    <div class="result" id="code"></div>
+  </section>
+
+  <section>
+    <h2 data-t="devicesTitle"></h2>
+    <p class="hint" data-t="devicesHint"></p>
+    <button data-action="devices" data-t="devicesGo"></button>
+    <div class="result" id="devices"></div>
+  </section>
+
+  <section>
+    <h2 data-t="exitTitle"></h2>
+    <p class="hint" data-t="exitHint"></p>
+    <button data-action="exit" data-on="true" data-t="exitOn"></button>
+    <button class="ghost" data-action="exit" data-on="false" data-t="exitOff"></button>
+    <div class="result" id="exit"></div>
+  </section>
+
+  <section>
+    <h2 data-t="drivesTitle"></h2>
+    <p class="hint" data-t="drivesHint"></p>
+    <input id="drive-name" data-p="driveName" autocomplete="off">
+    <input id="drive-path" data-p="drivePath" autocomplete="off">
+    <button data-action="driveAdd" data-t="driveAddGo"></button>
+    <button class="ghost" data-action="drives" data-t="drivesGo"></button>
+    <div class="result" id="drives"></div>
+  </section>
+
+  <section>
+    <h2 data-t="logTitle"></h2>
+    <p class="hint" data-t="logHint"></p>
+    <button data-action="log" data-t="logGo"></button>
+    <div class="result" id="log"></div>
+  </section>
+
+  <section>
+    <h2 data-t="updateTitle"></h2>
+    <p class="hint" data-t="updateHint"></p>
+    <button data-action="update" data-t="updateGo"></button>
+    <div class="result" id="update"></div>
+  </section>
+
+  <section>
+    <h2 data-t="uninstallTitle"></h2>
+    <p class="hint" data-t="uninstallHint"></p>
+    <button class="danger" data-action="uninstall" data-t="uninstallGo"></button>
+    <div class="result" id="uninstall"></div>
+  </section>
+
+  <footer><button class="ghost" data-action="quit" data-t="quit"></button></footer>
+</main>
+<script>
+  const text = {
+    fr: {
+      title: 'Desk sur cet ordinateur',
+      setupPart: 'Mise en place', managePart: 'Gestion',
+      devicesTitle: 'Appareils du réseau', devicesHint: 'Sur le nœud principal : chaque appareil et chaque machine, et s’il est en ligne.', devicesGo: 'Voir les appareils',
+      remove: 'Retirer', removeAsk: 'Retirer {name} du réseau ? Il faudra un nouveau code pour le relier.', removed: '{name} est retiré du réseau.', online: 'en ligne', machine: 'machine', device: 'appareil', none: 'Aucun appareil.',
+      drivesTitle: 'Disques réseau', drivesHint: 'Un dossier de cet ordinateur, ouvert au réseau Desk et au réseau local. Accès : un compte de cet ordinateur.', driveName: 'Nom, par exemple Documents', drivePath: 'Dossier, par exemple /Users/moi/Documents', driveAddGo: 'Partager', drivesGo: 'Voir les disques', driveShared: 'Partagé.', driveRemoved: '{name} retiré.',
+      exitTitle: 'Sortie Internet', exitHint: 'Les appareils du réseau peuvent passer par cet ordinateur pour aller sur Internet : dans l’app Desk, « Internet via ». Autorisé par défaut.', exitOn: 'Autoriser', exitOff: 'Refuser', exitDone: 'C’est fait.',
+      logTitle: 'Journal', logHint: 'Ce que fait Desk sur cet ordinateur, dont son bilan de sécurité quotidien.', logGo: 'Voir le journal',
+      updateTitle: 'Mettre à jour', updateHint: 'Linux et macOS : Desk se met à jour tout seul toutes les six heures ; ce bouton le fait tout de suite. Windows : télécharger la nouvelle version sur desk.real-it.org, l’ouvrir, puis ce bouton.', updateGo: 'Mettre à jour', updated: 'Desk est à jour.',
+      uninstallTitle: 'Désinstaller', uninstallHint: 'Retire Desk de cet ordinateur, avec son état. Sur le nœud principal, le réseau disparaît.', uninstallGo: 'Désinstaller Desk', uninstallAsk: 'Désinstaller Desk de cet ordinateur ? Sur le nœud principal, tout le réseau disparaît.', uninstalled: 'Desk est désinstallé.',
+      hostTitle: 'Faire de cet ordinateur le nœud principal',
+      hostHint: 'Avant : un nom de domaine qui pointe vers votre adresse IP publique, et les ports TCP 443 et UDP 3478 de votre box redirigés vers cet ordinateur. Desk ouvre lui-même son pare-feu.',
+      address: 'Nom de domaine', network: 'Nom de votre réseau', hostGo: 'Faire de cet ordinateur le nœud principal',
+      codeTitle: 'Prendre un code', codeHint: 'Sur le nœud principal : un code par appareil, à coller dans l’app Desk. Valable une fois, pendant une heure.',
+      codeGo: 'Nouveau code', machineGo: 'Nouveau code machine',
+      joinTitle: 'Relier cet ordinateur à un réseau', joinHint: 'Avec un code machine pris sur le nœud principal ou dans Mon compte.',
+      joinCode: 'Code machine', joinGo: 'Relier cet ordinateur',
+      quit: 'Fermer', wait: 'Un instant… La première fois, jusqu’à deux minutes.', firstCode: 'Code de votre premier appareil, à coller dans l’app Desk :',
+      newCode: 'Code, à coller dans l’app Desk :', joined: 'Cet ordinateur est relié. Il apparaît dans l’app Desk de vos appareils.', closed: 'Vous pouvez fermer cet onglet.'
+    },
+    en: {
+      title: 'Desk on this computer',
+      setupPart: 'Setup', managePart: 'Management',
+      devicesTitle: 'Devices of the network', devicesHint: 'On the main node: each device and each machine, and whether it is online.', devicesGo: 'See the devices',
+      remove: 'Remove', removeAsk: 'Remove {name} from the network? It will need a new code to link again.', removed: '{name} is removed from the network.', online: 'online', machine: 'machine', device: 'device', none: 'No device.',
+      drivesTitle: 'Network drives', drivesHint: 'A folder of this computer, open to the Desk network and the local network. Access: an account of this computer.', driveName: 'Name, such as Documents', drivePath: 'Folder, such as /Users/me/Documents', driveAddGo: 'Share', drivesGo: 'See the drives', driveShared: 'Shared.', driveRemoved: '{name} removed.',
+      exitTitle: 'Internet exit', exitHint: 'The devices of the network may go out to the internet through this computer: in the Desk app, “Internet via”. Allowed by default.', exitOn: 'Allow', exitOff: 'Refuse', exitDone: 'Done.',
+      logTitle: 'Log', logHint: 'What Desk does on this computer, its daily security report included.', logGo: 'See the log',
+      updateTitle: 'Update', updateHint: 'Linux and macOS: Desk updates itself every six hours; this button does it now. Windows: download the new version on desk.real-it.org, open it, then this button.', updateGo: 'Update', updated: 'Desk is up to date.',
+      uninstallTitle: 'Uninstall', uninstallHint: 'Removes Desk from this computer, with its state. On the main node, the network goes away.', uninstallGo: 'Uninstall Desk', uninstallAsk: 'Uninstall Desk from this computer? On the main node, the whole network goes away.', uninstalled: 'Desk is uninstalled.',
+      hostTitle: 'Make this computer the main node',
+      hostHint: 'First: a domain name pointing at your public IP address, and ports TCP 443 and UDP 3478 of your box forwarded to this computer. Desk opens its firewall itself.',
+      address: 'Domain name', network: 'Name of your network', hostGo: 'Make this computer the main node',
+      codeTitle: 'Take a code', codeHint: 'On the main node: one code per device, to paste in the Desk app. Valid once, for an hour.',
+      codeGo: 'New code', machineGo: 'New machine code',
+      joinTitle: 'Link this computer to a network', joinHint: 'With a machine code taken on the main node or in My account.',
+      joinCode: 'Machine code', joinGo: 'Link this computer',
+      quit: 'Close', wait: 'One moment… The first time, up to two minutes.', firstCode: 'Code of your first device, to paste in the Desk app:',
+      newCode: 'Code, to paste in the Desk app:', joined: 'This computer is linked. It shows in the Desk app of your devices.', closed: 'You can close this tab.'
+    }
+  };
+  const t = text[navigator.language.startsWith('fr') ? 'fr' : 'en'];
+  document.documentElement.lang = t === text.fr ? 'fr' : 'en';
+  document.querySelectorAll('[data-t]').forEach((el) => (el.textContent = t[el.dataset.t]));
+  document.querySelectorAll('[data-p]').forEach((el) => (el.placeholder = t[el.dataset.p]));
+
+  function show(id, message, code, error) {
+    const box = document.getElementById(id);
+    box.replaceChildren();
+    const p = document.createElement('p');
+    p.textContent = message;
+    if (error) p.className = 'error';
+    box.append(p);
+    if (code) {
+      const c = document.createElement('div');
+      c.className = 'code';
+      c.textContent = code;
+      box.append(c);
+    }
+  }
+
+  async function call(action, body) {
+    const res = await fetch(action, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Desk-Session': document.querySelector('meta[name=desk-session]').content }, body: JSON.stringify(body || {}) });
+    const result = (await res.text()).trim();
+    if (!res.ok) throw new Error(result);
+    return result;
+  }
+
+  function devices(box, text) {
+    box.replaceChildren();
+    const lines = text.split('\n').filter(Boolean);
+    if (!lines.length) { show('devices', t.none); return; }
+    const list = document.createElement('ul');
+    list.className = 'devices';
+    for (const line of lines) {
+      const [name, kind, state] = line.split('\t');
+      const li = document.createElement('li');
+      const label = document.createElement('div');
+      label.textContent = name;
+      const small = document.createElement('small');
+      small.textContent = (kind === 'machine' ? t.machine : t.device) + ', ' + (state === 'online' ? t.online : state);
+      label.append(small);
+      const remove = document.createElement('button');
+      remove.className = 'ghost';
+      remove.textContent = t.remove;
+      remove.addEventListener('click', async () => {
+        if (!confirm(t.removeAsk.replace('{name}', name))) return;
+        try { await call('remove', { name }); li.replaceChildren(t.removed.replace('{name}', name)); }
+        catch (e) { show('devices', e.message, null, true); }
+      });
+      li.append(label, remove);
+      list.append(li);
+    }
+    box.append(list);
+  }
+
+  function drives(box, text) {
+    box.replaceChildren();
+    const lines = text.split('\n').filter(Boolean);
+    if (!lines.length) { show('drives', t.none); return; }
+    const list = document.createElement('ul');
+    list.className = 'devices';
+    for (const line of lines) {
+      const [name, path] = line.split('\t');
+      const li = document.createElement('li');
+      const label = document.createElement('div');
+      label.textContent = name;
+      const small = document.createElement('small');
+      small.textContent = path;
+      label.append(small);
+      const remove = document.createElement('button');
+      remove.className = 'ghost';
+      remove.textContent = t.remove;
+      remove.addEventListener('click', async () => {
+        try { await call('driveRemove', { name }); li.replaceChildren(t.driveRemoved.replace('{name}', name)); }
+        catch (e) { show('drives', e.message, null, true); }
+      });
+      li.append(label, remove);
+      list.append(li);
+    }
+    box.append(list);
+  }
+
+  document.querySelectorAll('button[data-action]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const action = button.dataset.action;
+      if (action === 'uninstall' && !confirm(t.uninstallAsk)) return;
+      const body = {
+        host: { address: document.getElementById('address').value, network: document.getElementById('network').value },
+        join: { code: document.getElementById('join-code').value },
+        code: { machine: button.dataset.machine || 'false' },
+        exit: { on: button.dataset.on },
+        driveAdd: { name: document.getElementById('drive-name').value, path: document.getElementById('drive-path').value },
+      }[action];
+      const box = action === 'quit' ? null : action === 'driveAdd' ? 'drives' : action;
+      button.disabled = true;
+      if (box) show(box, t.wait);
+      try {
+        const result = await call(action, body);
+        if (action === 'quit') { document.querySelector('main').replaceChildren(t.closed); return; }
+        if (action === 'host') show(box, t.firstCode, result);
+        if (action === 'code') show(box, t.newCode, result);
+        if (action === 'join') show(box, t.joined);
+        if (action === 'devices') devices(document.getElementById(box), result);
+        if (action === 'update') show(box, t.updated);
+        if (action === 'exit') show(box, t.exitDone);
+        if (action === 'driveAdd') show(box, t.driveShared);
+        if (action === 'drives') drives(document.getElementById(box), result);
+        if (action === 'uninstall') show(box, t.uninstalled);
+        if (action === 'log') {
+          const el = document.getElementById(box);
+          const pre = document.createElement('pre');
+          pre.className = 'log';
+          pre.textContent = result;
+          el.replaceChildren(pre);
+          pre.scrollTop = pre.scrollHeight;
+        }
+      } catch (e) {
+        if (box) show(box, e.message, null, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+</script>
+</body>
+</html>

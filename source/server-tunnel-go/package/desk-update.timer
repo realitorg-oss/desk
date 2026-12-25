@@ -1,0 +1,11 @@
+# Every six hours. sudo systemctl disable --now desk-update.timer to stop: then nothing calls Real-IT.org.
+[Unit]
+Description=Desk: look for a newer version every six hours
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=6h
+RandomizedDelaySec=30min
+
+[Install]
+WantedBy=timers.target

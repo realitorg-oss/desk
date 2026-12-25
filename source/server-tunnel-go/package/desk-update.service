@@ -1,0 +1,8 @@
+[Unit]
+Description=Desk: install a newer signed version
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/desk/desk update

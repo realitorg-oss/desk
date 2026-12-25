@@ -1,0 +1,140 @@
+name: Desk
+options:
+  bundleIdPrefix: org.realit
+  deploymentTarget:
+    macOS: "15.0"
+    iOS: "17.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: ${DESK_APPLE_TEAM}
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
+    SWIFT_VERSION: 5.0
+    ENABLE_HARDENED_RUNTIME: YES
+targets:
+  DeskMac:
+    type: application
+    platform: macOS
+    sources: [App, Shared]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # The ports of a machine: listed and opened over plain HTTP, inside the tunnel only.
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            desk:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+    dependencies:
+      - target: DeskTunnelMac
+    settings:
+      base:
+        PRODUCT_NAME: Desk by Real-IT.org
+        PRODUCT_BUNDLE_IDENTIFIER: org.realit.desk
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_CFBundleDisplayName: Desk by Real-IT.org
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: desk macOS AppStore
+    entitlements:
+      path: App/DeskMac.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.developer.networking.networkextension: [packet-tunnel-provider]
+  DeskTunnelMac:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Tunnel
+        excludes: ["*.plist", "*.entitlements"]
+    dependencies:
+      - framework: Desk.xcframework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.realit.desk.tunnel
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Desk tunnel
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: desk tunnel macOS AppStore
+    info:
+      path: Tunnel/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
+    entitlements:
+      path: Tunnel/DeskTunnelMac.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.network.server: true
+        com.apple.developer.networking.networkextension: [packet-tunnel-provider]
+  DeskIOS:
+    type: application
+    platform: iOS
+    sources: [iOS, Shared]
+    info:
+      path: iOS/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # The ports of a machine: listed and opened over plain HTTP, inside the tunnel only.
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            desk:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+    dependencies:
+      - target: DeskTunnelIOS
+    settings:
+      base:
+        PRODUCT_NAME: Desk
+        PRODUCT_BUNDLE_IDENTIFIER: org.realit.desk
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Desk
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UIRequiresFullScreen: YES
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+    entitlements:
+      path: iOS/DeskIOS.entitlements
+      properties:
+        com.apple.developer.networking.networkextension: [packet-tunnel-provider]
+  DeskTunnelIOS:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Tunnel
+        excludes: ["*.plist", "*.entitlements"]
+    dependencies:
+      - framework: Desk.xcframework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.realit.desk.tunnel
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Desk tunnel
+    info:
+      path: Tunnel/Info-iOS.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
+    entitlements:
+      path: Tunnel/DeskTunnelIOS.entitlements
+      properties:
+        com.apple.developer.networking.networkextension: [packet-tunnel-provider]

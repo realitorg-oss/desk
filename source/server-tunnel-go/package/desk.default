@@ -1,0 +1,7 @@
+# Name of this machine in its network (<name>.<network>.desk). Default: the host name.
+#DESK_NAME=
+
+# To run your network on this machine, without any other server: its public address, then its name
+# (<machine>.<network>.desk). Open 443/tcp and 3478/udp to the internet; the certificate comes from Let's Encrypt.
+#DESK_URL=https://desk.example.com
+#DESK_NETWORK=
