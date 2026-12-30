@@ -1,37 +1,32 @@
 # Report
 
-Written on 2026-12-25, when this version was released. Go code only.
+Written on 2026-12-30.
 
 ## 1. Unit tests
 
-All pass. They run 23 % of the statements.
+All pass. They run 23 % of the code measured: Go statements, C# lines, TypeScript lines (screens
+written in `.svelte` files are not measured).
 
-| Package | Statements | Covered |
+| Directory | Size | Covered |
 | --- | ---: | ---: |
-| `.` | 1407 | 28 % |
-| `client` | 224 | 0 % |
-| `mobile` | 131 | 0 % |
+| `source/server-tunnel-go` | 1407 | 28 % |
+| `source/server-tunnel-go/client` | 224 | 0 % |
+| `source/server-tunnel-go/mobile` | 131 | 0 % |
 
 ## 2. Known vulnerabilities
 
-Searched by [govulncheck](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck) in this code, its dependencies and the
-Go standard library.
+In the dependencies and, for Go, its standard library. Only Go tells whether the code calls the vulnerable function; the
+badge leaves out those it does not call and those that do not apply here.
 
-### 2.1. In code that is called
-
-None.
-
-### 2.2. In a dependency, in code that is not called
-
-| Id | Summary | Found in | Fixed in |
-| --- | --- | --- | --- |
-| [GO-2026-6824](https://pkg.go.dev/vuln/GO-2026-6824) | Route context mutation in SupressNotFound middleware in github.com/go-chi/chi | github.com/go-chi/chi/v5 v5.4.0 | v5.5.0 |
+| Id | Summary | Found in | Fixed in | Severity | Called by this code |
+| --- | --- | --- | --- | --- | --- |
+| [GO-2026-6824](https://pkg.go.dev/vuln/GO-2026-6824) | Route context mutation in SupressNotFound middleware in github.com/go-chi/chi | github.com/go-chi/chi/v5 v5.4.0 | v5.5.0 |  | no |
 
 ## 3. Dependencies
 
-121 modules, for Linux, macOS and Windows.
+121, with their own dependencies.
 
-| Module | Version | License |
+| Name | Version | License |
 | --- | --- | --- |
 | [filippo.io/edwards25519](https://pkg.go.dev/filippo.io/edwards25519@v1.2.0) | v1.2.0 | BSD-3-Clause |
 | [github.com/alexbrainman/sspi](https://pkg.go.dev/github.com/alexbrainman/sspi@v0.0.0-20250919150558-7d374ff0d59e) | v0.0.0-20250919150558-7d374ff0d59e | BSD-3-Clause |
